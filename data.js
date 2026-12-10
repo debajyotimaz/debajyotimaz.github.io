@@ -105,7 +105,7 @@ window.SITE = {
 
   // kind: "work" or "edu". logo: file in assets/logos/.
   experience: [
-    { kind: "work", org: "Adobe", logo: "adobe.png", role: "Research PhD Intern", when: "Jul 2026 – Sep 2026", note: "Next-question recommender (RecSys) for a B2B conversational system, backed by consumer-level aggregated tabular data." },
+    { kind: "work", org: "Adobe", logo: "adobe.png", role: "Research PhD Intern", when: "Jun 2026 – Sep 2026", note: "Next-question recommender (RecSys) for a B2B conversational system, backed by consumer-level aggregated tabular data." },
     { kind: "work", org: "NielsenIQ", logo: "niq.png", role: "Research Scientist, Sr. Intern", when: "Jul 2025 – Jan 2026", note: "LLM reasoning with RLVR (GRPO variants after warm-up SFT) on e-commerce tasks." },
     { kind: "edu", org: "IISER Bhopal", logo: "iiserb.png", role: "Ph.D., Data Science & Engineering", when: "Aug 2022 – present", note: "Advisor: Dr. Akash Anil." },
     { kind: "edu", org: "University of Delhi", logo: "du.png", role: "M.Sc., Mathematics", when: "2018 – 2020", note: "Zakir Husain Delhi College" },
