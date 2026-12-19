@@ -107,6 +107,7 @@ window.SITE = {
   // Add photos with `python3 tools/add_photo.py <image> --caption "..." --place "..." --date "Nov 2025" --cat "Conferences"`,
   // which strips location data, writes the resized files to assets/gallery/ and appends the entry below. Newest first.
   gallery: [
+    { src: "acm-arcs-2026-talk.jpg", caption: "Invited talk at ACM ARCS 2026, on code-mixed humour and sarcasm detection", alt: "Debajyoti speaking at a lectern on stage, with a slide about code-mixed humour and sarcasm detection on the screen behind him", place: "IIT Hyderabad", date: "Feb 2026", cat: "Conferences", w: 640, h: 480 },
     { src: "department-badminton-tournament.jpg", caption: "Badminton tournament we organised within the department", alt: "Doubles badminton match on an indoor court, with spectators sitting along the wall", place: "IISER Bhopal", cat: "Department", w: 640, h: 482 },
     { src: "nlp-teaching-assistant.jpg", caption: "Teaching assistant for the Natural Language Processing course", alt: "Debajyoti presenting a language-model tutorial notebook on a projector screen to students in a classroom", place: "IISER Bhopal", cat: "Teaching", w: 640, h: 295 },
   ],
