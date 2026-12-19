@@ -103,6 +103,14 @@ window.SITE = {
     { date: "Mar 2025", html: "Code-mixed hate detection paper accepted to <b>ACM TALLIP</b>. Selected for the LiveRAG Challenge at SIGIR 2025." },
   ],
 
+  // Photo gallery, shown on gallery.html (linked from the nav, left of CV).
+  // Add photos with `python3 tools/add_photo.py <image> --caption "..." --place "..." --date "Nov 2025" --cat "Conferences"`,
+  // which strips location data, writes the resized files to assets/gallery/ and appends the entry below. Newest first.
+  gallery: [
+    { src: "department-badminton-tournament.jpg", caption: "Badminton tournament we organised within the department", alt: "Doubles badminton match on an indoor court, with spectators sitting along the wall", place: "IISER Bhopal", cat: "Department", w: 640, h: 482 },
+    { src: "nlp-teaching-assistant.jpg", caption: "Teaching assistant for the Natural Language Processing course", alt: "Debajyoti presenting a language-model tutorial notebook on a projector screen to students in a classroom", place: "IISER Bhopal", cat: "Teaching", w: 640, h: 295 },
+  ],
+
   // kind: "work" or "edu". logo: file in assets/logos/.
   experience: [
     { kind: "work", org: "Adobe", logo: "adobe.png", role: "Research PhD Intern", when: "Jun 2026 – Sep 2026", note: "Next-question recommender (RecSys) for a B2B conversational system, backed by consumer-level aggregated tabular data." },

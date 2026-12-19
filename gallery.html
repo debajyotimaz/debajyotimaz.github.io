@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gallery · Debajyoti Mazumder</title>
+<meta name="description" content="Photos from conferences, teaching and life around IISER Bhopal.">
+<meta property="og:title" content="Gallery · Debajyoti Mazumder">
+<meta property="og:image" content="https://debajyotimaz.github.io/assets/profile.jpg">
+<meta property="og:url" content="https://debajyotimaz.github.io/gallery.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d3f8f'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='30' fill='white' text-anchor='middle'%3EDM%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+  try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<link rel="stylesheet" href="assets/site.css?v=202612191700">
+</head>
+<body>
+
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="brand" href="index.html">Debajyoti Mazumder</a>
+    <nav class="nav" aria-label="Site">
+      <a class="keep" href="index.html">Home</a>
+      <a class="keep active" href="gallery.html" aria-current="page">Gallery</a>
+      <a class="cv" href="cv.pdf">CV</a>
+    </nav>
+    <button class="iconbtn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle dark mode">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="page-head">
+    <h1>Gallery</h1>
+    <p>Conferences, teaching and a few moments around campus.</p>
+  </div>
+  <div class="pub-tools" id="galTools"></div>
+  <div class="gallery" id="galGrid"></div>
+  <p class="gal-empty" id="galEmpty" hidden>Photos coming soon.</p>
+
+  <footer>
+    <span>© <span id="yr"></span> Debajyoti Mazumder</span>
+    <a href="index.html">← Back to home</a>
+  </footer>
+</main>
+
+<dialog id="lightbox" aria-label="Photo viewer">
+  <div class="lb">
+    <button class="x" aria-label="Close" data-lb="close">&times;</button>
+    <button class="prev" aria-label="Previous photo" data-lb="prev">&#8249;</button>
+    <img id="lbImg" alt="">
+    <div class="cap" id="lbCap"></div>
+    <button class="next" aria-label="Next photo" data-lb="next">&#8250;</button>
+  </div>
+</dialog>
+
+<noscript><p class="wrap">The gallery needs JavaScript.</p></noscript>
+
+<script src="data.js?v=202612191700"></script>
+<script>
+(() => {
+  const G = (window.SITE && window.SITE.gallery) || [];
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  $("#yr").textContent = new Date().getFullYear();
+  $("#themeBtn").addEventListener("click", () => {
+    const dark = document.documentElement.dataset.theme
+      ? document.documentElement.dataset.theme === "dark"
+      : matchMedia("(prefers-color-scheme: dark)").matches;
+    const next = dark ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("theme", next); } catch (e) {}
+  });
+  const top = $("#top");
+  addEventListener("scroll", () => top.classList.toggle("scrolled", scrollY > 8), { passive: true });
+
+  if (!G.length) { $("#galEmpty").hidden = false; return; }
+
+  const cats = [...new Set(G.map((g) => g.cat).filter(Boolean))];
+  const fromHash = decodeURIComponent(location.hash.slice(1));
+  let gcat = cats.includes(fromHash) ? fromHash : "all", shown = G;
+  const meta = (g) => [g.place, g.date].filter(Boolean).map(esc).join(" · ");
+
+  const renderGal = () => {
+    shown = G.filter((g) => gcat === "all" || g.cat === gcat);
+    $("#galGrid").innerHTML = shown.map((g, i) => `
+      <figure class="shot">
+        <button data-i="${i}" aria-label="Open photo: ${esc(g.caption || g.src)}">
+          <img src="assets/gallery/thumbs/${esc(g.src)}" ${g.w && g.h ? `width="${g.w}" height="${g.h}"` : ""} alt="${esc(g.alt || g.caption || "")}" loading="lazy" decoding="async">
+        </button>
+        ${g.caption || meta(g) ? `<figcaption>${esc(g.caption || "")}<span class="meta">${meta(g)}</span></figcaption>` : ""}
+      </figure>`).join("");
+    $("#galCount").textContent = `${shown.length} photo${shown.length === 1 ? "" : "s"}`;
+  };
+
+  $("#galTools").innerHTML = (cats.length > 1
+    ? `<button class="chip" data-c="all" aria-pressed="${gcat === "all"}">All</button>` +
+      cats.map((c) => `<button class="chip" data-c="${esc(c)}" aria-pressed="${c === gcat}">${esc(c)}</button>`).join("")
+    : "") + `<span class="gal-count" id="galCount"></span>`;
+  $("#galTools").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-c]");
+    if (!b) return;
+    gcat = b.dataset.c;
+    document.querySelectorAll("#galTools .chip").forEach((c) => c.setAttribute("aria-pressed", String(c === b)));
+    history.replaceState(null, "", gcat === "all" ? location.pathname : "#" + encodeURIComponent(gcat));
+    renderGal();
+  });
+  renderGal();
+
+  const lb = $("#lightbox");
+  let cur = 0;
+  const show = (i) => {
+    cur = (i + shown.length) % shown.length;
+    const g = shown[cur];
+    $("#lbImg").src = `assets/gallery/${g.src}`;
+    $("#lbImg").alt = g.alt || g.caption || "";
+    $("#lbCap").innerHTML = `${esc(g.caption || "")}<span class="meta">${meta(g)}</span>`;
+  };
+  $("#galGrid").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-i]");
+    if (!b) return;
+    show(+b.dataset.i);
+    lb.showModal();
+  });
+  lb.addEventListener("click", (e) => {
+    const a = e.target.closest("[data-lb]")?.dataset.lb;
+    if (a === "close" || e.target === lb || e.target.classList.contains("lb")) lb.close();
+    else if (a === "prev") show(cur - 1);
+    else if (a === "next") show(cur + 1);
+  });
+  lb.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") show(cur - 1);
+    if (e.key === "ArrowRight") show(cur + 1);
+  });
+})();
+</script>
+</body>
+</html>

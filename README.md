@@ -8,3 +8,13 @@ Personal academic site. Plain HTML/CSS/JS, no build step.
 
 Pushing to `main` deploys via `.github/workflows/pages.yml`.
 The previous Next.js version is kept on the `legacy-nextjs` branch.
+
+## Photo gallery
+
+Photos live in `assets/gallery/` (full size) and `assets/gallery/thumbs/` (thumbnails); the list is `gallery` in `data.js`. It is shown on its own page, `gallery.html`, linked from the nav next to CV. Shared styles live in `assets/site.css`.
+
+Add a photo (needs `pip install pillow`):
+
+    python3 tools/add_photo.py ~/Pictures/IMG_1234.jpg --caption "Poster session" --place "Suzhou, China" --date "Nov 2025" --cat Conferences
+
+The script applies the camera rotation, removes all metadata (including GPS), resizes, and adds the entry at the top of `gallery`. Keep unprocessed originals out of the repo.
