@@ -1,4 +1,5 @@
-/* Research landscape: themes as bubbles, papers as dots, connections between them.
+/* Research landscape: topics as bubbles, papers as dots. Hover a paper or topic to see
+   what it connects to (everything else fades); click a paper to open it.
    Content lives in data.js (SITE.landscape + SITE.publications). No build step. */
 (() => {
   const S = window.SITE, L = S && S.landscape;
@@ -14,15 +15,15 @@
   const rng = (seed) => () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
 
   const [W, H] = L.size;
-  const stage = document.getElementById("lsStage"), svg = document.getElementById("lsSvg");
-  const card = document.getElementById("lsCard");
+  const stage = document.getElementById("lsStage"), svg = document.getElementById("lsSvg"), detail = document.getElementById("lsDetail");
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
 
   const theme = Object.fromEntries(L.themes.map((t) => [t.id, t]));
   const papers = L.papers.map((c) => {
     const pub = S.publications.find((p) => p.title.startsWith(c.match));
-    return pub ? { ...c, pub } : null;
+    return pub ? { ...c, pub, ids: [c.theme, ...(c.also || [])] } : null;
   }).filter(Boolean);
+  const openUrl = (p) => (p.pub.links && (p.pub.links.Paper || Object.values(p.pub.links)[0])) || null;
 
   const defs = el("defs", {}, svg);
   const ICONS = {
@@ -40,42 +41,50 @@
   }
 
   const gBub = el("g", {}, svg), gLink = el("g", {}, svg), gPL = el("g", {}, svg), gNode = el("g", {}, svg), gLbl = el("g", {}, svg);
-  const mark = (node, themes, p) => { node.classList.add("f"); node.dataset.t = themes.join(" "); if (p != null) node.dataset.p = p; return node; };
+  const mark = (node, themes, p, color) => {
+    node.classList.add("f"); node.dataset.t = themes.join(" ");
+    if (p != null) node.dataset.p = p;
+    if (color) node.style.setProperty("--c", color);
+    return node;
+  };
+  const curve = (a, b, bend) => {
+    const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1;
+    return `M${a[0]} ${a[1]} Q${mx - (dy / len) * bend} ${my + (dx / len) * bend} ${b[0]} ${b[1]}`;
+  };
 
-  // Bubbles with a small constellation inside each.
+  // Bubbles, each with a small constellation inside.
   L.themes.forEach((t, ti) => {
     const [cx, cy, r] = t.c;
-    const g = mark(el("g", {}, gBub), [t.id]);
+    const g = mark(el("g", {}, gBub), [t.id], null, t.color);
     const b = el("g", { class: "bub-breathe", style: `animation-delay:${-ti * 1.7}s` }, g);
-    el("circle", { class: "bub" + (t.satellite ? " sat" : ""), cx, cy, r }, b);
+    el("circle", { class: "bub", cx, cy, r }, b);
     const rand = rng(97 + ti * 31), n = t.satellite ? 4 : 8, pts = [];
     for (let i = 0; i < n; i++) {
       const a = (i / n) * 6.283 + rand() * 0.6, d = r * (0.58 + rand() * 0.34);
       pts.push([cx + Math.cos(a) * d, cy + Math.sin(a) * d]);
     }
     pts.forEach((p, i) => { const q = pts[(i + 1) % n]; el("line", { class: "net-line", x1: p[0], y1: p[1], x2: q[0], y2: q[1] }, g); });
-    pts.forEach((p, i) => { if (i % 3 === 0) el("line", { class: "net-line", x1: p[0], y1: p[1], x2: t.hub[0], y2: t.hub[1], "stroke-opacity": ".5" }, g); });
-    pts.forEach((p, i) => el("circle", { class: "net-dot", cx: p[0], cy: p[1], r: i % 2 ? 3.2 : 4.6, style: `animation-delay:${-rand() * 5}s` }, g));
+    pts.forEach((p, i) => el("circle", { class: "net-dot", cx: p[0], cy: p[1], r: i % 2 ? 3 : 4.4, style: `animation-delay:${-rand() * 5}s` }, g));
   });
 
-  // Theme-to-theme links, with a pulse travelling along the strong ones.
+  // Topic-to-topic links, with a pulse travelling along the strong ones.
   L.links.forEach((k, i) => {
-    const a = theme[k.a].hub, b = theme[k.b].hub, mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
-    const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1;
-    const d = `M${a[0]} ${a[1]} Q${mx - (dy / len) * k.bend} ${my + (dx / len) * k.bend} ${b[0]} ${b[1]}`;
-    const g = mark(el("g", {}, gLink), [k.a, k.b]);
+    const d = curve(theme[k.a].hub, theme[k.b].hub, k.bend);
+    const g = mark(el("g", {}, gLink), [k.a, k.b]); g.dataset.link = "1";
     el("path", { class: k.kind === "strong" ? "link-strong" : "link-soft", d }, g);
     if (k.kind === "strong") {
       const c = el("circle", { class: "pulse", r: 3.4 }, g);
-      const m = el("animateMotion", { dur: 6 + i * 1.3 + "s", repeatCount: "indefinite", path: d, begin: -i * 2 + "s" }, c);
+      el("animateMotion", { dur: 6 + i * 1.3 + "s", repeatCount: "indefinite", path: d, begin: -i * 2 + "s" }, c);
     }
   });
 
-  // Paper-to-theme lines.
+  // Paper-to-topic curves: faint at rest, bold and coloured on hover.
   papers.forEach((p, i) => {
-    const home = theme[p.theme], g = mark(el("g", {}, gPL), [p.theme, ...(p.also || [])], i);
-    if (!home.satellite) el("line", { class: "link-paper", x1: p.at[0], y1: p.at[1], x2: home.hub[0], y2: home.hub[1] }, g);
-    (p.also || []).forEach((o) => el("line", { class: "link-also", x1: p.at[0], y1: p.at[1], x2: theme[o].hub[0], y2: theme[o].hub[1] }, g));
+    const g = mark(el("g", {}, gPL), p.ids, i);
+    p.ids.forEach((id, k) => {
+      const path = el("path", { class: "link-paper" + (k ? " also" : ""), d: curve(p.at, theme[id].hub, k ? 22 : 8) }, g);
+      path.style.setProperty("--c", theme[id].color);
+    });
   });
 
   const fo = (x, y, w, h, html, cls) => {
@@ -84,111 +93,80 @@
     return f;
   };
 
-  // Hubs and their titles.
+  // Hubs and titles.
   L.themes.forEach((t) => {
-    const [hx, hy] = t.hub, g = mark(el("g", { class: "hub", tabindex: 0, role: "button", "aria-label": t.label }, gNode), [t.id]);
+    const [hx, hy] = t.hub, g = mark(el("g", { class: "hub", tabindex: 0, role: "button", "aria-label": t.label }, gNode), [t.id], null, t.color);
     el("circle", { class: "halo", cx: hx, cy: hy, r: 25 }, g);
     el("circle", { class: "ring", cx: hx, cy: hy, r: 25 }, g);
     el("use", { href: "#ic-" + t.icon, x: hx - 12, y: hy - 12, width: 24, height: 24 }, g);
-    g.addEventListener("mouseenter", () => focus([t.id]));
-    g.addEventListener("mouseleave", () => unfocus());
-    g.addEventListener("click", (e) => { e.stopPropagation(); pinTheme(t); });
-    g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pinTheme(t); } });
+    g.addEventListener("mouseenter", () => hover({ kind: "theme", t }));
+    g.addEventListener("mouseleave", () => hover(null));
+    g.addEventListener("focus", () => hover({ kind: "theme", t }));
+    g.addEventListener("blur", () => hover(null));
+    g.addEventListener("click", (e) => { e.stopPropagation(); pin = pin && pin.t === t ? null : { kind: "theme", t }; hover(null); });
+    g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); g.dispatchEvent(new MouseEvent("click", { bubbles: true })); } });
     const [tx, ty, tw] = t.text;
-    mark(fo(tx, ty, tw, 120, `${t.n ? `<span class="n">${t.n}</span>` : ""}<span class="t">${esc(t.label)}</span>${t.blurb ? `<span class="d">${esc(t.blurb)}</span>` : ""}`, "tt" + (t.satellite ? " sat" : "")), [t.id]);
+    mark(fo(tx, ty, tw, 60, `${t.n ? `<span class="n">${t.n}</span>` : ""}<span class="t">${esc(t.label)}</span>`, "tt"), [t.id], null, t.color);
   });
 
   // Papers.
   const dots = papers.map((p, i) => {
-    const [x, y] = p.at, g = mark(el("g", { class: "pdot", tabindex: 0, role: "button", "aria-label": p.pub.title }, gNode), [p.theme, ...(p.also || [])], i);
-    el("circle", { class: "halo", cx: x, cy: y, r: 11 }, g);
+    const [x, y] = p.at, home = theme[p.theme];
+    const g = mark(el("g", { class: "pdot", tabindex: 0, role: "link", "aria-label": p.pub.title }, gNode), p.ids, i, home.color);
+    el("circle", { class: "halo", cx: x, cy: y, r: 12 }, g);
     el("circle", { class: "core", cx: x, cy: y, r: 6.5 }, g);
-    g.addEventListener("mouseenter", () => { focus([p.theme, ...(p.also || [])], i); preview(i); });
-    g.addEventListener("mouseleave", () => { unfocus(); hideCard(); });
-    g.addEventListener("focus", () => { focus([p.theme, ...(p.also || [])], i); preview(i); });
-    g.addEventListener("blur", () => { unfocus(); hideCard(); });
-    g.addEventListener("click", (e) => { e.stopPropagation(); pinPaper(i); });
-    g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pinPaper(i); } });
-    const lw = p.w || 200, lh = 96, v = p.pub.venue.replace(/^Findings of /, "Findings ").replace(/^ACM /, "");
-    const html = `<b>${esc(p.label)}</b><i>(${esc(v)})</i>`;
+    g.addEventListener("mouseenter", () => hover({ kind: "paper", i }));
+    g.addEventListener("mouseleave", () => hover(null));
+    g.addEventListener("focus", () => hover({ kind: "paper", i }));
+    g.addEventListener("blur", () => hover(null));
+    const open = () => { const u = openUrl(p); if (u) window.open(u, "_blank", "noopener"); };
+    g.addEventListener("click", (e) => { e.stopPropagation(); open(); });
+    g.addEventListener("keydown", (e) => { if (e.key === "Enter") open(); });
+    const lw = p.w || 140;
     let fx = x + 14, fy = y - 10;
     if (p.side === "l") fx = x - 14 - lw;
-    if (p.side === "b") { fx = x - lw / 2; fy = y + 14; }
-    mark(fo(fx, fy, lw, lh, html, "lbl " + p.side), [p.theme, ...(p.also || [])], i);
+    if (p.side === "b") { fx = x - lw / 2; fy = y + 13; }
+    mark(fo(fx, fy, lw, 52, `<b>${esc(p.label)}</b>`, "lbl " + p.side), p.ids, i);
     return g;
   });
 
-  // Focus handling: dim everything except what the hovered item touches.
-  let pinned = null;
-  function focus(ids, pi) {
+  // Focus: light up what the hovered item touches, fade the rest.
+  let pin = null;
+  function apply(f) {
+    if (!f) { svg.classList.remove("has-focus"); svg.querySelectorAll(".f.on,.pdot.sel").forEach((n) => n.classList.remove("on", "sel")); return; }
     svg.classList.add("has-focus");
+    const ids = f.kind === "paper" ? papers[f.i].ids : [f.t.id];
     svg.querySelectorAll(".f").forEach((n) => {
       const ts = n.dataset.t.split(" ");
-      const on = pi != null && n.dataset.p != null ? +n.dataset.p === pi : ts.some((t) => ids.includes(t));
+      const on = f.kind === "paper" && n.dataset.p != null ? +n.dataset.p === f.i : f.kind === "paper" && n.dataset.link ? ts.every((t) => ids.includes(t)) : ts.some((t) => ids.includes(t));
       n.classList.toggle("on", on);
     });
+    dots.forEach((d, j) => d.classList.toggle("sel", f.kind === "paper" && j === f.i));
   }
-  function unfocus() {
-    if (pinned) return restorePinned();
-    svg.classList.remove("has-focus");
-    svg.querySelectorAll(".f.on").forEach((n) => n.classList.remove("on"));
+  function show(f) {
+    if (!f) { detail.className = "ls-detail"; detail.innerHTML = `<span class="hint">Hover a topic or paper to follow its connections. Click a paper to open it.</span>`; return; }
+    if (f.kind === "paper") {
+      const p = papers[f.i], u = openUrl(p);
+      detail.className = "ls-detail on";
+      detail.style.setProperty("--c", theme[p.theme].color);
+      detail.innerHTML = `<div class="v">${esc(p.pub.venue)} · ${esc(p.ids.map((id) => theme[id].label).join(" · "))}</div><div class="t">${esc(p.pub.title)}</div>${p.pub.finding ? `<div class="d">${esc(p.pub.finding)}</div>` : ""}${u ? `<div class="go">Click to open ↗</div>` : ""}`;
+    } else {
+      const t = f.t, ps = papers.filter((p) => p.ids.includes(t.id));
+      detail.className = "ls-detail on";
+      detail.style.setProperty("--c", t.color);
+      detail.innerHTML = `<div class="v">${t.n ? "Topic " + t.n : "Related area"}${pin && pin.t === t ? " · pinned" : ""}</div><div class="t">${esc(t.label)}</div><div class="d">${esc(t.blurb || "")}</div><div class="d">${ps.map((p) => esc(p.label)).join(" · ")}</div>`;
+    }
   }
-  function restorePinned() {
-    if (pinned.kind === "paper") { const p = papers[pinned.i]; focus([p.theme, ...(p.also || [])], pinned.i); }
-    else focus([pinned.id]);
-  }
+  function hover(f) { const cur = f || pin; apply(cur); show(cur); }
+  stage.addEventListener("click", () => { pin = null; hover(null); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape") { pin = null; hover(null); } });
+  show(null);
 
-  // Card
-  const scale = () => stage.clientWidth / W;
-  function place(x, y) {
-    const s = scale(), cw = card.offsetWidth, ch = card.offsetHeight;
-    let left = x * s + 22, top = y * s - 20;
-    if (left + cw > stage.clientWidth - 12) left = x * s - cw - 22;
-    left = Math.max(12, left);
-    top = Math.max(12, Math.min(stage.clientHeight - ch - 12, top));
-    card.style.left = left + "px"; card.style.top = top + "px";
-  }
-  const links = (pub) => Object.entries(pub.links || {}).map(([k, v]) => `<a href="${esc(v)}" target="_blank" rel="noopener">${esc(k)} ↗</a>`).join("");
-  function preview(i) {
-    if (pinned) return;
-    const p = papers[i];
-    card.className = "ls-card";
-    card.innerHTML = `<div class="v">${esc(p.pub.venue)}</div><h3>${esc(p.pub.title)}</h3>`;
-    place(p.at[0], p.at[1]); card.classList.add("show");
-  }
-  function pinPaper(i) {
-    const p = papers[i];
-    pinned = { kind: "paper", i };
-    dots.forEach((d, j) => d.classList.toggle("sel", j === i));
-    card.className = "ls-card pin";
-    card.innerHTML = `<button class="x" aria-label="Close">×</button><div class="v">${esc(p.pub.venue)}</div><h3>${esc(p.pub.title)}</h3><p>${esc(p.pub.finding || "")}</p><div class="lk">${links(p.pub)}</div>`;
-    place(p.at[0], p.at[1]); card.classList.add("show");
-    stage.classList.add("pinned"); restorePinned();
-  }
-  function pinTheme(t) {
-    pinned = { kind: "theme", id: t.id };
-    dots.forEach((d) => d.classList.remove("sel"));
-    const list = papers.map((p, i) => [p, i]).filter(([p]) => p.theme === t.id || (p.also || []).includes(t.id));
-    card.className = "ls-card pin";
-    card.innerHTML = `<button class="x" aria-label="Close">×</button><div class="v">${esc(t.n ? "Theme " + t.n : "Related area")}</div><h3>${esc(t.label)}</h3>${t.blurb ? `<p>${esc(t.blurb)}</p>` : ""}<ul>${list.map(([p, i]) => `<li><button data-i="${i}">${esc(p.label)}</button></li>`).join("")}</ul>`;
-    place(t.hub[0], t.hub[1]); card.classList.add("show");
-    stage.classList.add("pinned"); restorePinned();
-  }
-  function hideCard() { if (!pinned) card.classList.remove("show"); }
-  function clear() {
-    pinned = null; stage.classList.remove("pinned"); dots.forEach((d) => d.classList.remove("sel"));
-    card.classList.remove("show", "pin"); unfocus();
-  }
-  card.addEventListener("click", (e) => {
-    if (e.target.closest(".x")) return clear();
-    const b = e.target.closest("[data-i]"); if (b) pinPaper(+b.dataset.i);
-  });
-  stage.addEventListener("click", (e) => { if (!card.contains(e.target)) clear(); });
-  addEventListener("keydown", (e) => { if (e.key === "Escape") clear(); });
-
-  // Mobile fallback list
+  // Narrow screens: a plain list.
   const list = document.getElementById("lsList");
-  if (list) list.innerHTML = L.themes.filter((t) => !t.satellite || papers.some((p) => p.theme === t.id)).map((t) =>
-    `<section><h2>${t.n ? t.n + " · " : ""}${esc(t.label)}</h2>${t.blurb ? `<p>${esc(t.blurb)}</p>` : ""}<ul>${papers.filter((p) => p.theme === t.id).map((p) =>
-      `<li><a href="${esc(Object.values(p.pub.links || {})[0] || "#")}">${esc(p.label)}</a> <span style="color:var(--muted)">(${esc(p.pub.venue)})</span></li>`).join("")}</ul></section>`).join("");
+  if (list) list.innerHTML = L.themes.map((t) => {
+    const ps = papers.filter((p) => p.theme === t.id);
+    return ps.length ? `<section style="--c:${t.color}"><h2>${t.n ? t.n + " · " : ""}${esc(t.label)}</h2><p>${esc(t.blurb || "")}</p><ul>${ps.map((p) =>
+      `<li><a href="${esc(openUrl(p) || "#")}">${esc(p.pub.title)}</a> <span style="color:var(--muted)">(${esc(p.pub.venue)})</span></li>`).join("")}</ul></section>` : "";
+  }).join("");
 })();

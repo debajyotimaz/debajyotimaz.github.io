@@ -91,41 +91,42 @@ window.SITE = {
 
   // -------------------------------------------------------------------------
   // Research landscape page (landscape.html). Coordinates are in a 1240 x 760
-  // box. A paper is placed by `match` (start of its title in `publications`).
-  //   theme = home bubble; also = other bubbles it connects to (dotted line).
-  //   side  = which side of the dot its label sits on ("r", "l" or "b").
+  // box. A paper is matched by `match` (start of its title in `publications`).
+  //   theme = home bubble; also = other bubbles it touches (drawn on hover).
+  //   label = short name shown on the map; side = "r", "l" or "b" of the dot.
+  // Keep topics short and broad; the detail line under the map carries the rest.
   // -------------------------------------------------------------------------
   landscape: {
     size: [1240, 760],
     themes: [
-      { id: "cm", n: "01", icon: "chat",  label: "Code-Mixed & Multilingual NLP", blurb: "Understanding language interaction and building better models for the real world.",
-        c: [600, 235, 195], hub: [600, 272], text: [455, 310, 290] },
-      { id: "kc", n: "02", icon: "globe", label: "Cross-Lingual Knowledge & Consistency", blurb: "Evaluating what models know, across languages and modalities.",
-        c: [300, 545, 172], hub: [300, 535], text: [170, 574, 260] },
-      { id: "fc", n: "03", icon: "shield", label: "Reliable LLMs & Fact-Checking", blurb: "Towards trustworthy and verifiable AI systems.",
-        c: [850, 552, 178], hub: [850, 540], text: [715, 579, 270] },
-      { id: "mm", n: "", icon: "image", label: "VLMs & Multimodal Understanding", satellite: true,
-        c: [1110, 292, 92], hub: [1110, 250], text: [1030, 278, 160] },
-      { id: "gl", n: "", icon: "graph", label: "Network Science & Graph Learning", satellite: true,
-        c: [1128, 560, 92], hub: [1128, 518], text: [1048, 546, 160] },
+      { id: "cm", n: "01", icon: "chat",   label: "Code-Mixing",       color: "#2f9d7e", blurb: "How models handle text that switches between languages mid-sentence.",
+        c: [470, 235, 180], hub: [470, 240], text: [380, 276, 180] },
+      { id: "kc", n: "02", icon: "globe",  label: "Multilingual LLMs", color: "#4a82d4", blurb: "Whether what a model knows in English is still reachable in Hindi, Odia or Hinglish.",
+        c: [200, 520, 165], hub: [200, 515], text: [90, 551, 220] },
+      { id: "fc", n: "03", icon: "shield", label: "Fact-Checking",     color: "#d08f2c", blurb: "Checking claims against evidence, with the model's reasoning made explicit.",
+        c: [760, 530, 170], hub: [760, 520], text: [670, 556, 180] },
+      { id: "mm", n: "04", icon: "image",  label: "Multimodality",     color: "#8a6bd1", blurb: "Verification and classification when the input is speech, images or both.",
+        c: [1010, 270, 160], hub: [1010, 240], text: [920, 276, 180] },
+      { id: "gl", n: "",   icon: "graph",  label: "Graph Learning",    color: "#d2607f", blurb: "Link prediction in multiplex networks with attention across layers.", satellite: true,
+        c: [1110, 622, 90], hub: [1110, 600], text: [1030, 627, 160] },
     ],
     links: [
-      { a: "cm", b: "kc", kind: "strong", bend: -30 },
-      { a: "cm", b: "fc", kind: "strong", bend: 30 },
-      { a: "kc", b: "fc", kind: "strong", bend: 55 },
-      { a: "fc", b: "mm", kind: "soft", bend: -25 },
-      { a: "fc", b: "gl", kind: "soft", bend: 25 },
+      { a: "cm", b: "kc", kind: "strong", bend: -26 },
+      { a: "cm", b: "fc", kind: "strong", bend: 26 },
+      { a: "fc", b: "mm", kind: "strong", bend: -24 },
+      { a: "kc", b: "fc", kind: "soft", bend: 50 },
+      { a: "cm", b: "mm", kind: "soft", bend: -20 },
     ],
     papers: [
-      { match: "Improving Code-Mixed Hate",   label: "Improving Code-Mixed Hate Detection by Native Sample Mixing", theme: "cm", at: [585, 100], side: "r", w: 210 },
-      { match: "Revealing the Impact",        label: "Revealing the Impact of Synthetic Native Samples in Humour & Sarcasm", theme: "cm", at: [452, 190], side: "l", w: 200 },
-      { match: "Neither Here Nor There",      label: "Neither Here Nor There: Cross-Lingual Representation Dynamics of Code-Mixed Text", theme: "cm", also: ["kc"], at: [748, 205], side: "r", w: 220 },
-      { match: "A Two-Way Street",            label: "A Two-Way Street: Code-Mixing and Native Languages in Text and Speech", theme: "cm", also: ["kc"], at: [622, 436], side: "r", w: 220 },
-      { match: "Evaluating Cross-lingual",    label: "IndicKLAR: Cross-lingual Knowledge Consistency in Indian Languages", theme: "kc", also: ["cm"], at: [168, 478], side: "l", w: 150 },
-      { match: "To Trust or Not",             label: "To Trust or Not to Trust: Retrieval-Augmented Fact Checking in Speech", theme: "kc", also: ["fc"], at: [452, 690], side: "r", w: 195 },
-      { match: "Entailed Opinion",            label: "Entailed Opinion Matters: Fact-Checking with Language Model Entailment", theme: "fc", at: [790, 676], side: "r", w: 215 },
-      { match: "On VLMs",                     label: "On VLMs for Diverse Tasks in Multimodal Meme Classification", theme: "mm", at: [1110, 340], side: "b", w: 170 },
-      { match: "Mind the Links",              label: "Mind the Links: Cross-Layer Attention for Link Prediction in Multiplex Networks", theme: "gl", at: [1128, 608], side: "b", w: 170 },
+      { match: "Improving Code-Mixed Hate",   label: "Hate detection with native samples", theme: "cm", at: [420, 108], side: "r", w: 150 },
+      { match: "Revealing the Impact",        label: "Humour & sarcasm", theme: "cm", at: [335, 190], side: "l", w: 130 },
+      { match: "Neither Here Nor There",      label: "Neither Here Nor There", theme: "cm", also: ["kc"], at: [592, 175], side: "r", w: 150 },
+      { match: "A Two-Way Street",            label: "A Two-Way Street", theme: "cm", also: ["kc", "mm"], at: [560, 345], side: "r", w: 130 },
+      { match: "Evaluating Cross-lingual",    label: "IndicKLAR", theme: "kc", also: ["cm"], at: [150, 430], side: "r", w: 100 },
+      { match: "To Trust or Not",             label: "To Trust or Not to Trust", theme: "mm", also: ["fc", "kc"], at: [925, 372], side: "l", w: 160 },
+      { match: "Entailed Opinion",            label: "Entailed Opinion Matters", theme: "fc", also: ["mm"], at: [715, 640], side: "r", w: 150 },
+      { match: "On VLMs",                     label: "Memes with VLMs", theme: "mm", at: [1085, 340], side: "b", w: 140 },
+      { match: "Mind the Links",              label: "Mind the Links", theme: "gl", at: [1110, 655], side: "b", w: 140 },
     ],
   },
 
