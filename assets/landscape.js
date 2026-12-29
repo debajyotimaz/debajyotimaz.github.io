@@ -15,7 +15,7 @@
   const rng = (seed) => () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
 
   const [W, H] = L.size;
-  const stage = document.getElementById("lsStage"), svg = document.getElementById("lsSvg"), detail = document.getElementById("lsDetail");
+  const card = document.getElementById("lsCard"), stage = document.getElementById("lsStage"), svg = document.getElementById("lsSvg"), detail = document.getElementById("lsDetail");
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
 
   const theme = Object.fromEntries(L.themes.map((t) => [t.id, t]));
@@ -112,16 +112,16 @@
   // Papers.
   const dots = papers.map((p, i) => {
     const [x, y] = p.at, home = theme[p.theme];
-    const g = mark(el("g", { class: "pdot", tabindex: 0, role: "link", "aria-label": p.pub.title }, gNode), p.ids, i, home.color);
+    const g = mark(el("g", { class: "pdot", tabindex: 0, role: "button", "aria-label": p.pub.title }, gNode), p.ids, i, home.color);
     el("circle", { class: "halo", cx: x, cy: y, r: 12 }, g);
     el("circle", { class: "core", cx: x, cy: y, r: 6.5 }, g);
     g.addEventListener("mouseenter", () => hover({ kind: "paper", i }));
     g.addEventListener("mouseleave", () => hover(null));
     g.addEventListener("focus", () => hover({ kind: "paper", i }));
     g.addEventListener("blur", () => hover(null));
-    const open = () => { const u = openUrl(p); if (u) window.open(u, "_blank", "noopener"); };
-    g.addEventListener("click", (e) => { e.stopPropagation(); open(); });
-    g.addEventListener("keydown", (e) => { if (e.key === "Enter") open(); });
+    const choose = () => { pin = { kind: "paper", i }; hover(null); };
+    g.addEventListener("click", (e) => { e.stopPropagation(); choose(); });
+    g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(); } });
     const lw = p.w || 140;
     let fx = x + 14, fy = y - 10;
     if (p.side === "l") fx = x - 14 - lw;
@@ -144,12 +144,12 @@
     dots.forEach((d, j) => d.classList.toggle("sel", f.kind === "paper" && j === f.i));
   }
   function show(f) {
-    if (!f) { detail.className = "ls-detail"; detail.innerHTML = `<span class="hint">Hover a topic or paper to follow its connections. Click a paper to open it.</span>`; return; }
+    if (!f) { detail.className = "ls-detail"; detail.innerHTML = `<span class="hint">Hover a topic or paper to follow its connections. Click a paper for its links.</span>`; return; }
     if (f.kind === "paper") {
       const p = papers[f.i], u = openUrl(p);
       detail.className = "ls-detail on";
       detail.style.setProperty("--c", theme[p.theme].color);
-      detail.innerHTML = `<div class="v">${esc(p.pub.venue)} · ${esc(p.ids.map((id) => theme[id].label).join(" · "))}</div><div class="t">${esc(p.pub.title)}</div>${p.pub.finding ? `<div class="d">${esc(p.pub.finding)}</div>` : ""}${u ? `<div class="go">Click to open ↗</div>` : ""}`;
+      detail.innerHTML = `<div class="v">${esc(p.pub.venue)} · ${esc(p.ids.map((id) => theme[id].label).join(" · "))}</div><div class="t">${esc(p.pub.title)}</div>${p.pub.finding ? `<div class="d">${esc(p.pub.finding)}</div>` : ""}<div class="go">Click for links ↗</div>`;
     } else {
       const t = f.t, ps = papers.filter((p) => p.ids.includes(t.id));
       detail.className = "ls-detail on";
@@ -157,9 +157,23 @@
       detail.innerHTML = `<div class="v">${t.n ? "Topic " + t.n : "Related area"}${pin && pin.t === t ? " · pinned" : ""}</div><div class="t">${esc(t.label)}</div><div class="d">${esc(t.blurb || "")}</div><div class="d">${ps.map((p) => esc(p.label)).join(" · ")}</div>`;
     }
   }
-  function hover(f) { const cur = f || pin; apply(cur); show(cur); }
-  stage.addEventListener("click", () => { pin = null; hover(null); });
-  addEventListener("keydown", (e) => { if (e.key === "Escape") { pin = null; hover(null); } });
+  const links = (pub) => Object.entries(pub.links || {}).map(([k, v]) => `<a href="${esc(v)}" target="_blank" rel="noopener">${esc(k)} ↗</a>`).join("");
+  function showCard() {
+    if (!pin || pin.kind !== "paper") { card.classList.remove("show"); return; }
+    const p = papers[pin.i], s = stage.clientWidth / W, [x, y] = p.at;
+    card.style.setProperty("--c", theme[p.theme].color);
+    card.innerHTML = `<button class="x" aria-label="Close">×</button><div class="v">${esc(p.pub.venue)}</div><h3>${esc(p.pub.title)}</h3>${p.pub.finding ? `<p>${esc(p.pub.finding)}</p>` : ""}<div class="lk">${links(p.pub)}</div>`;
+    card.classList.add("show");
+    const cw = card.offsetWidth, ch = card.offsetHeight;
+    let left = x * s + 24; if (left + cw > stage.clientWidth - 12) left = x * s - cw - 24;
+    card.style.left = Math.max(12, left) + "px";
+    card.style.top = Math.max(12, Math.min(stage.clientHeight - ch - 12, y * s - 30)) + "px";
+  }
+  function clear() { pin = null; hover(null); }
+  function hover(f) { const cur = f || pin; apply(cur); show(cur); showCard(); }
+  card.addEventListener("click", (e) => { e.stopPropagation(); if (e.target.closest(".x")) clear(); });
+  stage.addEventListener("click", clear);
+  addEventListener("keydown", (e) => { if (e.key === "Escape") clear(); });
   show(null);
 
   // Narrow screens: a plain list.
