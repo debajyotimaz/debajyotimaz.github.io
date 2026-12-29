@@ -184,10 +184,11 @@ h3 { font-family: var(--serif); font-weight: 500; font-size: 20px; margin: 0 0 6
 footer { border-top: 1px solid var(--rule); padding: 28px 0 48px; font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 
 /* ---- gallery ---- */
-.gallery { columns: 3 220px; column-gap: 14px; }
-.shot { break-inside: avoid; margin: 0 0 14px; position: relative; }
+.gallery { columns: 3 220px; column-gap: 14px; padding-bottom: 12px; }
+.shot { break-inside: avoid; margin: 0 0 26px; position: relative; }
 .shot button { display: block; width: 100%; padding: 0; border: 0; background: var(--rule); border-radius: 8px; overflow: hidden; cursor: zoom-in; }
-.shot img { display: block; width: 100%; height: auto; transition: transform .35s ease, opacity .3s; }
+.shot img { display: block; width: 100%; height: auto; opacity: 0; transition: transform .35s ease, opacity .5s; }
+.shot img.in { opacity: 1; }
 .shot button:hover img { transform: scale(1.03); }
 .shot figcaption { font-size: 13px; color: var(--ink-2); margin-top: 6px; line-height: 1.4; }
 .shot figcaption .meta { display: block; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
@@ -197,6 +198,7 @@ footer { border-top: 1px solid var(--rule); padding: 28px 0 48px; font-size: 13p
 .lb { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; color: #ece8e0; }
 .lb img { max-width: min(94vw, 1400px); max-height: 80vh; object-fit: contain; border-radius: 6px; }
 .lb .cap { font-size: 14px; text-align: center; max-width: 720px; }
+.lb .count { position: absolute; top: 28px; left: 24px; font-family: var(--mono); font-size: 12px; color: #a9a398; }
 .lb .cap .meta { display: block; font-family: var(--mono); font-size: 12px; color: #a9a398; margin-top: 4px; }
 .lb button { position: absolute; border: 0; background: rgba(255,255,255,.12); color: #fff; width: 44px; height: 44px; border-radius: 50%; font-size: 22px; cursor: pointer; }
 .lb button:hover { background: rgba(255,255,255,.24); }
