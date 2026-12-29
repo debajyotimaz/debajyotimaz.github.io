@@ -87,8 +87,8 @@
     });
   });
 
-  const fo = (x, y, w, h, html, cls) => {
-    const f = el("foreignObject", { x, y, width: w, height: h }, gLbl);
+  const fo = (x, y, w, h, html, cls, parent) => {
+    const f = el("foreignObject", { x, y, width: w, height: h }, parent || gLbl);
     const d = document.createElementNS(XH, "div"); d.className = cls; d.innerHTML = html; f.appendChild(d);
     return f;
   };
@@ -106,7 +106,7 @@
     g.addEventListener("click", (e) => { e.stopPropagation(); pin = pin && pin.t === t ? null : { kind: "theme", t }; hover(null); });
     g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); g.dispatchEvent(new MouseEvent("click", { bubbles: true })); } });
     const [tx, ty, tw] = t.text;
-    mark(fo(tx, ty, tw, 60, `${t.n ? `<span class="n">${t.n}</span>` : ""}<span class="t">${esc(t.label)}</span>`, "tt"), [t.id], null, t.color);
+    fo(tx, ty, tw, 60, `${t.n ? `<span class="n">${t.n}</span>` : ""}<span class="t">${esc(t.label)}</span>`, "tt", g);
   });
 
   // Papers.
@@ -126,7 +126,7 @@
     let fx = x + 14, fy = y - 10;
     if (p.side === "l") fx = x - 14 - lw;
     if (p.side === "b") { fx = x - lw / 2; fy = y + 13; }
-    mark(fo(fx, fy, lw, 52, `<b>${esc(p.label)}</b>`, "lbl " + p.side), p.ids, i);
+    fo(fx, fy, lw, 52, `<b>${esc(p.label)}</b>`, "lbl " + p.side, g);
     return g;
   });
 
@@ -165,9 +165,14 @@
     card.innerHTML = `<button class="x" aria-label="Close">×</button><div class="v">${esc(p.pub.venue)}</div><h3>${esc(p.pub.title)}</h3>${p.pub.finding ? `<p>${esc(p.pub.finding)}</p>` : ""}<div class="lk">${links(p.pub)}</div>`;
     card.classList.add("show");
     const cw = card.offsetWidth, ch = card.offsetHeight;
-    let left = x * s + 24; if (left + cw > stage.clientWidth - 12) left = x * s - cw - 24;
-    card.style.left = Math.max(12, left) + "px";
-    card.style.top = Math.max(12, Math.min(stage.clientHeight - ch - 12, y * s - 30)) + "px";
+    // Put the card on a side that does not cover the paper's own name.
+    const sw = stage.clientWidth, sh = stage.clientHeight;
+    let left, top = y * s - 30;
+    if (p.side !== "r" && x * s + 24 + cw <= sw - 12) left = x * s + 24;
+    else if (p.side !== "l" && x * s - cw - 24 >= 12) left = x * s - cw - 24;
+    else { left = x * s - cw / 2; top = y * s + 34; if (top + ch > sh - 12) top = y * s - ch - 34; }
+    card.style.left = Math.max(12, Math.min(sw - cw - 12, left)) + "px";
+    card.style.top = Math.max(12, Math.min(sh - ch - 12, top)) + "px";
   }
   function clear() { pin = null; hover(null); }
   function hover(f) { const cur = f || pin; apply(cur); show(cur); showCard(); }
