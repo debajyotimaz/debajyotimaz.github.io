@@ -47,7 +47,8 @@
 .hub:hover .halo,.hub:focus-visible .halo,.hub.on .halo{stroke-opacity:.45;animation:ripple 2.4s ease-out infinite}
 @keyframes ripple{from{transform:scale(1);opacity:1}to{transform:scale(1.7);opacity:0}}
 .hub use{color:var(--c);pointer-events:none}
-.pdot{cursor:pointer;outline:none}
+.hub,.pdot{outline:none;-webkit-tap-highlight-color:transparent}
+.pdot{cursor:pointer}
 .pdot .core{fill:var(--c);stroke:var(--hub);stroke-width:2}
 .pdot .halo{fill:var(--c);fill-opacity:.0;transform-box:fill-box;transform-origin:center;transition:fill-opacity .25s}
 .pdot:hover .halo,.pdot:focus-visible .halo,.pdot.sel .halo{fill-opacity:.25;animation:ripple 2.2s ease-out infinite}
