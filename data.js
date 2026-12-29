@@ -89,6 +89,46 @@ window.SITE = {
     },
   ],
 
+  // -------------------------------------------------------------------------
+  // Research landscape page (landscape.html). Coordinates are in a 1240 x 760
+  // box. A paper is placed by `match` (start of its title in `publications`).
+  //   theme = home bubble; also = other bubbles it connects to (dotted line).
+  //   side  = which side of the dot its label sits on ("r", "l" or "b").
+  // -------------------------------------------------------------------------
+  landscape: {
+    size: [1240, 760],
+    themes: [
+      { id: "cm", n: "01", icon: "chat",  label: "Code-Mixed & Multilingual NLP", blurb: "Understanding language interaction and building better models for the real world.",
+        c: [600, 235, 195], hub: [600, 272], text: [455, 310, 290] },
+      { id: "kc", n: "02", icon: "globe", label: "Cross-Lingual Knowledge & Consistency", blurb: "Evaluating what models know, across languages and modalities.",
+        c: [300, 545, 172], hub: [300, 535], text: [170, 574, 260] },
+      { id: "fc", n: "03", icon: "shield", label: "Reliable LLMs & Fact-Checking", blurb: "Towards trustworthy and verifiable AI systems.",
+        c: [850, 552, 178], hub: [850, 540], text: [715, 579, 270] },
+      { id: "mm", n: "", icon: "image", label: "VLMs & Multimodal Understanding", satellite: true,
+        c: [1110, 292, 92], hub: [1110, 250], text: [1030, 278, 160] },
+      { id: "gl", n: "", icon: "graph", label: "Network Science & Graph Learning", satellite: true,
+        c: [1128, 560, 92], hub: [1128, 518], text: [1048, 546, 160] },
+    ],
+    links: [
+      { a: "cm", b: "kc", kind: "strong", bend: -30 },
+      { a: "cm", b: "fc", kind: "strong", bend: 30 },
+      { a: "kc", b: "fc", kind: "strong", bend: 55 },
+      { a: "fc", b: "mm", kind: "soft", bend: -25 },
+      { a: "fc", b: "gl", kind: "soft", bend: 25 },
+    ],
+    papers: [
+      { match: "Improving Code-Mixed Hate",   label: "Improving Code-Mixed Hate Detection by Native Sample Mixing", theme: "cm", at: [585, 100], side: "r", w: 210 },
+      { match: "Revealing the Impact",        label: "Revealing the Impact of Synthetic Native Samples in Humour & Sarcasm", theme: "cm", at: [452, 190], side: "l", w: 200 },
+      { match: "Neither Here Nor There",      label: "Neither Here Nor There: Cross-Lingual Representation Dynamics of Code-Mixed Text", theme: "cm", also: ["kc"], at: [748, 205], side: "r", w: 220 },
+      { match: "A Two-Way Street",            label: "A Two-Way Street: Code-Mixing and Native Languages in Text and Speech", theme: "cm", also: ["kc"], at: [622, 436], side: "r", w: 220 },
+      { match: "Evaluating Cross-lingual",    label: "IndicKLAR: Cross-lingual Knowledge Consistency in Indian Languages", theme: "kc", also: ["cm"], at: [168, 478], side: "l", w: 150 },
+      { match: "To Trust or Not",             label: "To Trust or Not to Trust: Retrieval-Augmented Fact Checking in Speech", theme: "kc", also: ["fc"], at: [452, 690], side: "r", w: 195 },
+      { match: "Entailed Opinion",            label: "Entailed Opinion Matters: Fact-Checking with Language Model Entailment", theme: "fc", at: [790, 676], side: "r", w: 215 },
+      { match: "On VLMs",                     label: "On VLMs for Diverse Tasks in Multimodal Meme Classification", theme: "mm", at: [1110, 340], side: "b", w: 170 },
+      { match: "Mind the Links",              label: "Mind the Links: Cross-Layer Attention for Link Prediction in Multiplex Networks", theme: "gl", at: [1128, 608], side: "b", w: 170 },
+    ],
+  },
+
   // `date` is free text shown as-is. Keep newest first.
   news: [
     { date: "Sep 2026", html: "<i>Entailed Opinion Matters</i> accepted to Findings of <b>AACL-IJCNLP 2026</b>." },
