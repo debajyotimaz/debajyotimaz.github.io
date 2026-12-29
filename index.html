@@ -107,8 +107,8 @@
   <section class="block reveal" id="research">
     <div class="label"><span class="n">03</span>Research</div>
     <div>
-      <h2>Themes</h2>
-      <div class="themes" id="themes"></div>
+      <h2>Research landscape</h2>
+      <p style="margin:0;color:var(--ink-2)">My work on code-mixing, cross-lingual knowledge, fact verification and graph learning, drawn as one interactive map of topics and papers.</p>
       <p class="landscape-link"><a href="landscape.html">Explore the research landscape →</a></p>
     </div>
   </section>
@@ -170,16 +170,7 @@
     try { localStorage.setItem("theme", next); } catch (e) {}
   });
 
-  // ---- themes ----
-  const counts = {};
   const themesOf = (p) => [].concat(p.theme);  // a paper may list one theme or several
-  S.publications.forEach((p) => themesOf(p).forEach((k) => (counts[k] = (counts[k] || 0) + 1)));
-  $("#themes").innerHTML = Object.entries(S.themes).map(([k, t]) => `
-    <button class="theme" data-theme-link="${k}">
-      <h3>${esc(t.label)}</h3>
-      <p>${esc(t.blurb)}</p>
-      <span class="count">${counts[k] || 0} paper${counts[k] === 1 ? "" : "s"}</span>
-    </button>`).join("");
 
   // ---- publications ----
   let filter = "all", firstOnly = false;
@@ -231,10 +222,6 @@
   };
   $("#pubTools").addEventListener("click", (e) => { const c = e.target.closest(".chip"); if (c) setFilter(c.dataset.f); });
   $("#firstOnly").addEventListener("change", (e) => { firstOnly = e.target.checked; renderPubs(); });
-  document.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-theme-link]");
-    if (t) { e.preventDefault(); setFilter(t.dataset.themeLink); $("#publications").scrollIntoView(); }
-  });
 
   document.addEventListener("click", (e) => { const d = $(".email"); if (d.open && !d.contains(e.target)) d.open = false; });
   const toast = (msg) => { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 1600); };
