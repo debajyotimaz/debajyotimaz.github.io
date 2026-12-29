@@ -15,7 +15,7 @@
   const rng = (seed) => () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
 
   const [W, H] = L.size;
-  const card = document.getElementById("lsCard"), stage = document.getElementById("lsStage"), svg = document.getElementById("lsSvg"), detail = document.getElementById("lsDetail");
+  const card = document.getElementById("lsCard"), stage = document.getElementById("lsStage"), svg = document.getElementById("lsSvg");
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
 
   const theme = Object.fromEntries(L.themes.map((t) => [t.id, t]));
@@ -143,20 +143,6 @@
     });
     dots.forEach((d, j) => d.classList.toggle("sel", f.kind === "paper" && j === f.i));
   }
-  function show(f) {
-    if (!f) { detail.className = "ls-detail"; detail.innerHTML = `<span class="hint">Hover a topic or paper to follow its connections. Click a paper for its links.</span>`; return; }
-    if (f.kind === "paper") {
-      const p = papers[f.i], u = openUrl(p);
-      detail.className = "ls-detail on";
-      detail.style.setProperty("--c", theme[p.theme].color);
-      detail.innerHTML = `<div class="v">${esc(p.pub.venue)} · ${esc(p.ids.map((id) => theme[id].label).join(" · "))}</div><div class="t">${esc(p.pub.title)}</div>${p.pub.finding ? `<div class="d">${esc(p.pub.finding)}</div>` : ""}<div class="go">Click for links ↗</div>`;
-    } else {
-      const t = f.t, ps = papers.filter((p) => p.ids.includes(t.id));
-      detail.className = "ls-detail on";
-      detail.style.setProperty("--c", t.color);
-      detail.innerHTML = `<div class="v">${t.n ? "Topic " + t.n : "Related area"}${pin && pin.t === t ? " · pinned" : ""}</div><div class="t">${esc(t.label)}</div><div class="d">${esc(t.blurb || "")}</div><div class="d">${ps.map((p) => esc(p.label)).join(" · ")}</div>`;
-    }
-  }
   const links = (pub) => Object.entries(pub.links || {}).map(([k, v]) => `<a href="${esc(v)}" target="_blank" rel="noopener">${esc(k)} ↗</a>`).join("");
   function showCard() {
     if (!pin || pin.kind !== "paper") { card.classList.remove("show"); return; }
@@ -175,11 +161,10 @@
     card.style.top = Math.max(12, Math.min(sh - ch - 12, top)) + "px";
   }
   function clear() { pin = null; hover(null); }
-  function hover(f) { const cur = f || pin; apply(cur); show(cur); showCard(); }
+  function hover(f) { const cur = f || pin; apply(cur); showCard(); }
   card.addEventListener("click", (e) => { e.stopPropagation(); if (e.target.closest(".x")) clear(); });
   stage.addEventListener("click", clear);
   addEventListener("keydown", (e) => { if (e.key === "Escape") clear(); });
-  show(null);
 
   // Narrow screens: a plain list.
   const list = document.getElementById("lsList");
